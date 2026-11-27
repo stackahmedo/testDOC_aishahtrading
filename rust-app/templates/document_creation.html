@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  {% if saved %}
+  <div class="alert-banner no-print">
+    ✓ Document saved to SQLite database. <a href="/document-history" style="text-decoration: underline; margin-left: 8px;">{{ t.nav_history }} →</a>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-split">
+    <!-- Left: Interactive Form -->
+    <form method="post" action="/document-creation" class="stack no-print" id="docForm">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ t.doc_type }} &amp; {{ t.basic_info }}</h2>
+        </div>
+        <div class="card-body stack" style="gap: 14px;">
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="doc_type">{{ t.doc_type }}</label>
+              <select id="doc_type" name="doc_type" class="select" onchange="syncPreview()">
+                <option value="quotation">{{ t.doc_quotation }} / 見積書</option>
+                <option value="invoice">{{ t.doc_invoice }} / 請求書</option>
+                <option value="delivery">{{ t.doc_delivery }} / 納品書</option>
+                <option value="receipt">{{ t.doc_receipt }} / 領収書</option>
+                <option value="fax">{{ t.doc_fax }} / FAX送信票</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="doc_number">{{ t.doc_number }}</label>
+              <input id="doc_number" name="doc_number" class="input num" value="{{ suggested_no }}" oninput="syncPreview()" required />
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="issue_date">{{ t.issue_date }}</label>
+              <input id="issue_date" name="issue_date" type="date" class="input num" value="{{ today_iso }}" oninput="syncPreview()" required />
+            </div>
+            <div class="field">
+              <label for="due_date">{{ t.due_date }}</label>
+              <input id="due_date" name="due_date" type="date" class="input num" value="{{ due_iso }}" oninput="syncPreview()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ t.recipient_info }}</h2>
+        </div>
+        <div class="card-body stack" style="gap: 14px;">
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="company_name">{{ t.company }}</label>
+              <input id="company_name" name="company_name" list="customerList" class="input" placeholder="Yamada Trading Co., Ltd." oninput="syncPreview()" required />
+              <datalist id="customerList">
+                {% for c in customers %}
+                <option value="{{ c.company }}">{{ c.contact }}</option>
+                {% endfor %}
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="contact_name">{{ t.contact_person }}</label>
+              <input id="contact_name" name="contact_name" class="input" placeholder="Taro Yamada" oninput="syncPreview()" />
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="subject">{{ t.subject }}</label>
+              <input id="subject" name="subject" class="input" placeholder="Office Furniture Supply" oninput="syncPreview()" required />
+            </div>
+            <div class="field">
+              <label for="payment_method">{{ t.payment_method }}</label>
+              <select id="payment_method" name="payment_method" class="select" onchange="syncPreview()">
+                <option value="Bank Transfer">Bank Transfer / 銀行振込</option>
+                <option value="Cash on Delivery">Cash on Delivery / 代金引換</option>
+                <option value="Credit Card">Credit Card / クレジットカード</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ t.line_items }}</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addLineRow()">{{ t.add_row }}</button>
+        </div>
+        <div class="card-body stack" style="gap: 12px;">
+          <div class="table-wrap">
+            <table class="data-table" id="itemsTable">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th style="width: 75px;">Qty</th>
+                  <th style="width: 110px;">Unit ¥</th>
+                  <th style="width: 75px;">Tax %</th>
+                  <th class="text-right" style="width: 100px;">Subtotal</th>
+                  <th style="width: 36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody">
+                <tr class="item-row">
+                  <td><input type="text" class="input item-name" list="productList" placeholder="Office Chair Premium" value="Office Chair Premium" oninput="onProductPick(this)" /></td>
+                  <td><input type="number" class="input num item-qty" value="10" min="0" oninput="recalc()" /></td>
+                  <td><input type="number" class="input num item-price" value="25000" min="0" oninput="recalc()" /></td>
+                  <td>
+                    <select class="select item-tax" onchange="recalc()">
+                      <option value="10" selected>10%</option>
+                      <option value="8">8%</option>
+                      <option value="0">0%</option>
+                    </select>
+                  </td>
+                  <td class="text-right num item-sub" style="font-weight: 600;">¥250,000</td>
+                  <td><button type="button" class="btn btn-ghost btn-sm" onclick="removeRow(this)">×</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <datalist id="productList">
+            {% for p in products %}
+            <option value="{{ p.name }}" data-price="{{ p.sell_price }}">{{ p.code }} · {{ p.sell_formatted() }}</option>
+            {% endfor %}
+          </datalist>
+
+          <input type="hidden" name="subtotal" id="subtotalInput" value="250000" />
+          <input type="hidden" name="tax_amount" id="taxInput" value="25000" />
+          <input type="hidden" name="total_amount" id="totalInput" value="275000" />
+
+          <div class="field">
+            <label for="notes">{{ t.notes }}</label>
+            <textarea id="notes" name="notes" class="textarea" placeholder="Payment terms, delivery notes..." oninput="syncPreview()"></textarea>
+          </div>
+
+          <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--border);">
+            <button type="button" class="btn btn-outline" onclick="window.print()">🖨 {{ t.print_pdf }}</button>
+            <button type="submit" class="btn btn-primary">{{ t.save_document }}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Right: Live Japanese A4 Document Preview -->
+    <div class="stack" style="position: sticky; top: 84px;">
+      <div class="row-between no-print">
+        <span class="badge badge-brand">{{ t.live_preview }}</span>
+        <span class="text-muted" style="font-size: 12px;">{{ settings.paper_size }} · Ready to Print</span>
+      </div>
+
+      <div class="a4-paper">
+        <div class="a4-title" id="pvTitle">見 積 書</div>
+
+        <div class="row-between" style="align-items: flex-start; margin-bottom: 16px;">
+          <div style="flex: 1;">
+            <div style="font-size: 15px; font-weight: 700; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 6px;">
+              <span id="pvCompany">Yamada Trading Co., Ltd.</span> 御中
+            </div>
+            <div style="color: #475569;">Attn: <span id="pvContact">—</span></div>
+            <div style="margin-top: 8px;"><strong>件名 / Subject:</strong> <span id="pvSubject">Office Furniture Supply</span></div>
+            <div><strong>支払方法:</strong> <span id="pvPay">Bank Transfer</span></div>
+          </div>
+
+          <div style="text-align: right;">
+            <div class="num">No: <strong id="pvNo">{{ suggested_no }}</strong></div>
+            <div class="num">発行日: <span id="pvDate">{{ today_iso }}</span></div>
+            <div class="num">期限: <span id="pvDue">{{ due_iso }}</span></div>
+            <div style="display: flex; justify-content: flex-end; align-items: flex-start; gap: 10px; margin-top: 10px;">
+              <div style="text-align: right; font-size: 11px;">
+                <strong>{{ settings.company_name }}</strong><br />
+                {{ settings.address }}<br />
+                TEL: {{ settings.phone }}<br />
+                登録番号: {{ settings.reg_number }}
+              </div>
+              <div class="a4-hanko">Aishah<br />印</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
+          <span style="font-weight: 700;">御合計金額 (税込) / Grand Total</span>
+          <span class="num" style="font-size: 20px; font-weight: 800;" id="pvGrandTop">¥275,000</span>
+        </div>
+
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th>品名 / Item</th>
+              <th class="text-right" style="width: 50px;">数量</th>
+              <th class="text-right" style="width: 80px;">単価</th>
+              <th class="text-right" style="width: 90px;">金額</th>
+            </tr>
+          </thead>
+          <tbody id="pvItemsBody">
+            <tr>
+              <td>Office Chair Premium</td>
+              <td class="text-right num">10</td>
+              <td class="text-right num">¥25,000</td>
+              <td class="text-right num">¥250,000</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+          <table class="a4-table" style="width: 220px; margin-top: 0;">
+            <tr><th>小計 / Subtotal</th><td class="text-right num" id="pvSubtotal">¥250,000</td></tr>
+            <tr><th>消費税 / Tax</th><td class="text-right num" id="pvTax">¥25,000</td></tr>
+            <tr><th>合計 / Total</th><td class="text-right num" style="font-weight: 800;" id="pvGrand">¥275,000</td></tr>
+          </table>
+        </div>
+
+        <div style="margin-top: 16px; border-top: 1px dashed #cbd5e1; padding-top: 10px; font-size: 11px; color: #475569;">
+          <div><strong>振込先 / Bank:</strong> {{ settings.bank_info }}</div>
+          <div style="margin-top: 6px;"><strong>備考 / Notes:</strong> <span id="pvNotes">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRODUCT_PRICES = {
+    {% for p in products %}
+    "{{ p.name }}": {{ p.sell_price }},
+    {% endfor %}
+  };
+
+  const DOC_TITLES = {
+    quotation: "見 積 書",
+    invoice: "請 求 書",
+    delivery: "納 品 書",
+    receipt: "領 収 書",
+    fax: "FAX 送 信 票"
+  };
+
+  function fmtYen(n) {
+    return "¥" + Math.round(n).toLocaleString("en-US");
+  }
+
+  function onProductPick(input) {
+    if (PRODUCT_PRICES[input.value] !== undefined) {
+      const row = input.closest("tr");
+      row.querySelector(".item-price").value = PRODUCT_PRICES[input.value];
+    }
+    recalc();
+  }
+
+  function addLineRow() {
+    const tr = document.createElement("tr");
+    tr.className = "item-row";
+    tr.innerHTML = `
+      <td><input type="text" class="input item-name" list="productList" placeholder="Item name" oninput="onProductPick(this)" /></td>
+      <td><input type="number" class="input num item-qty" value="1" min="0" oninput="recalc()" /></td>
+      <td><input type="number" class="input num item-price" value="0" min="0" oninput="recalc()" /></td>
+      <td>
+        <select class="select item-tax" onchange="recalc()">
+          <option value="10" selected>10%</option>
+          <option value="8">8%</option>
+          <option value="0">0%</option>
+        </select>
+      </td>
+      <td class="text-right num item-sub" style="font-weight: 600;">¥0</td>
+      <td><button type="button" class="btn btn-ghost btn-sm" onclick="removeRow(this)">×</button></td>
+    `;
+    document.getElementById("itemsBody").appendChild(tr);
+    recalc();
+  }
+
+  function removeRow(btn) {
+    const tbody = document.getElementById("itemsBody");
+    if (tbody.children.length > 1) {
+      btn.closest("tr").remove();
+      recalc();
+    }
+  }
+
+  function recalc() {
+    let subtotal = 0, tax = 0;
+    const pvBody = document.getElementById("pvItemsBody");
+    pvBody.innerHTML = "";
+
+    document.querySelectorAll("#itemsBody .item-row").forEach(row => {
+      const name = row.querySelector(".item-name").value || "—";
+      const qty = parseFloat(row.querySelector(".item-qty").value) || 0;
+      const price = parseFloat(row.querySelector(".item-price").value) || 0;
+      const rate = parseFloat(row.querySelector(".item-tax").value) || 0;
+      const lineSub = qty * price;
+      const lineTax = lineSub * (rate / 100);
+      subtotal += lineSub;
+      tax += lineTax;
+      row.querySelector(".item-sub").textContent = fmtYen(lineSub);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${name}</td><td class="text-right num">${qty}</td><td class="text-right num">${fmtYen(price)}</td><td class="text-right num">${fmtYen(lineSub)}</td>`;
+      pvBody.appendChild(tr);
+    });
+
+    const grand = subtotal + tax;
+    document.getElementById("subtotalInput").value = Math.round(subtotal);
+    document.getElementById("taxInput").value = Math.round(tax);
+    document.getElementById("totalInput").value = Math.round(grand);
+    document.getElementById("pvSubtotal").textContent = fmtYen(subtotal);
+    document.getElementById("pvTax").textContent = fmtYen(tax);
+    document.getElementById("pvGrand").textContent = fmtYen(grand);
+    document.getElementById("pvGrandTop").textContent = fmtYen(grand);
+  }
+
+  function syncPreview() {
+    const dt = document.getElementById("doc_type").value;
+    document.getElementById("pvTitle").textContent = DOC_TITLES[dt] || "書 類";
+    document.getElementById("pvNo").textContent = document.getElementById("doc_number").value || "—";
+    document.getElementById("pvDate").textContent = document.getElementById("issue_date").value || "—";
+    document.getElementById("pvDue").textContent = document.getElementById("due_date").value || "—";
+    document.getElementById("pvCompany").textContent = document.getElementById("company_name").value || "Recipient Company";
+    document.getElementById("pvContact").textContent = document.getElementById("contact_name").value || "—";
+    document.getElementById("pvSubject").textContent = document.getElementById("subject").value || "—";
+    document.getElementById("pvPay").textContent = document.getElementById("payment_method").value;
+    document.getElementById("pvNotes").textContent = document.getElementById("notes").value || "—";
+  }
+</script>
+{% endblock %}

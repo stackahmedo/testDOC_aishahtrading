@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  <div class="row-between">
+    <p class="text-muted" style="margin: 0;">Role-based access control for office staff</p>
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('addUserDialog').showModal()">{{ t.add_user }}</button>
+  </div>
+
+  <div class="grid grid-4">
+    <div class="card kpi-card">
+      <span class="badge badge-danger" style="align-self: flex-start;">Admin</span>
+      <span class="text-muted" style="font-size: 12.5px;">Full system access, user management &amp; company settings</span>
+    </div>
+    <div class="card kpi-card">
+      <span class="badge badge-brand" style="align-self: flex-start;">Manager</span>
+      <span class="text-muted" style="font-size: 12.5px;">Approve quotations, edit master data &amp; view reports</span>
+    </div>
+    <div class="card kpi-card">
+      <span class="badge badge-info" style="align-self: flex-start;">Staff</span>
+      <span class="text-muted" style="font-size: 12.5px;">Create documents, print PDFs &amp; view history</span>
+    </div>
+    <div class="card kpi-card">
+      <span class="badge badge-neutral" style="align-self: flex-start;">Viewer</span>
+      <span class="text-muted" style="font-size: 12.5px;">Read-only access to documents &amp; reports</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">User Accounts ({{ users.len() }})</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Display Name</th>
+            <th>Role</th>
+            <th>{{ t.status }}</th>
+            <th>Last Login</th>
+            <th class="text-right">{{ t.actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="num" style="font-weight: 600;">{{ u.code }}</td>
+            <td style="font-weight: 600;">{{ u.username }}</td>
+            <td>{{ u.display_name }}</td>
+            <td><span class="badge badge-brand">{{ u.role }}</span></td>
+            <td><span class="badge badge-success">{{ u.status }}</span></td>
+            <td class="num text-muted">{{ u.last_login }}</td>
+            <td class="text-right">
+              {% if u.username != "admin" %}
+              <form method="post" action="/users/{{ u.id }}/delete" style="margin:0;">
+                <button type="submit" class="btn btn-danger btn-sm">{{ t.delete }}</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog id="addUserDialog" class="modal">
+  <div class="modal-header">
+    <strong>{{ t.add_user }}</strong>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <form method="post" action="/users">
+    <div class="modal-body stack" style="gap: 12px;">
+      <div class="field">
+        <label>Username *</label>
+        <input name="username" class="input" required placeholder="tanaka" />
+      </div>
+      <div class="field">
+        <label>Display Name *</label>
+        <input name="display_name" class="input" required placeholder="Tanaka Yuki" />
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <select name="role" class="select">
+          <option value="Staff">Staff</option>
+          <option value="Manager">Manager</option>
+          <option value="Admin">Admin</option>
+          <option value="Viewer">Viewer</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">{{ t.cancel }}</button>
+      <button type="submit" class="btn btn-primary">{{ t.save }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

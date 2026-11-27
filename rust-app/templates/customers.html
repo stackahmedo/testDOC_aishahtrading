@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  <div class="card">
+    <div class="card-body">
+      <form method="get" action="/customer-management" class="row">
+        <input name="q" value="{{ q }}" class="input" style="flex: 1; min-width: 220px;" placeholder="{{ t.search_placeholder }} ({{ t.company }}, {{ t.customer }}, Email)" />
+        <button type="submit" class="btn btn-primary">{{ t.search }}</button>
+        <a href="/customer-management" class="btn btn-outline">{{ t.reset }}</a>
+        <a href="/export/download/customers" class="btn btn-outline">↓ {{ t.export_csv }}</a>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('addCustomerDialog').showModal()">{{ t.add_customer }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">{{ t.nav_customers }} ({{ customers.len() }})</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{{ t.company }}</th>
+            <th>{{ t.customer }}</th>
+            <th>Phone / Email</th>
+            <th>Payment Terms</th>
+            <th>{{ t.status }}</th>
+            <th class="text-right">{{ t.actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td class="num" style="font-weight: 600;">{{ c.code }}</td>
+            <td>
+              <div style="font-weight: 600;">{{ c.company }}</div>
+              <div class="text-muted" style="font-size: 12px;">{{ c.address }}</div>
+            </td>
+            <td>{{ c.contact }}</td>
+            <td>
+              <div class="num">{{ c.phone }}</div>
+              <div class="text-muted" style="font-size: 12px;">{{ c.email }}</div>
+            </td>
+            <td><span class="badge badge-neutral">{{ c.payment_terms }}</span></td>
+            <td>
+              {% if c.status == "Active" %}
+              <span class="badge badge-success">Active</span>
+              {% else %}
+              <span class="badge badge-warning">{{ c.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <form method="post" action="/customers/{{ c.id }}/delete" style="margin:0;">
+                <button type="submit" class="btn btn-danger btn-sm">{{ t.delete }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog id="addCustomerDialog" class="modal">
+  <div class="modal-header">
+    <strong>{{ t.add_customer }}</strong>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()">✕</button>
+  </div>
+  <form method="post" action="/customers">
+    <div class="modal-body stack" style="gap: 12px;">
+      <div class="field">
+        <label>{{ t.company }} *</label>
+        <input name="company" class="input" required placeholder="Kanto Trading Co., Ltd." />
+      </div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>{{ t.contact_person }} *</label>
+          <input name="contact" class="input" required placeholder="Kenji Sato" />
+        </div>
+        <div class="field">
+          <label>Phone *</label>
+          <input name="phone" class="input num" required placeholder="03-1234-5678" />
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>Email</label>
+          <input name="email" type="email" class="input" placeholder="contact@company.jp" />
+        </div>
+        <div class="field">
+          <label>Payment Terms</label>
+          <select name="payment_terms" class="select">
+            <option value="Net 30">Net 30</option>
+            <option value="Net 40">Net 40</option>
+            <option value="Net 60">Net 60</option>
+            <option value="Cash on Delivery">Cash on Delivery</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Address *</label>
+        <input name="address" class="input" required placeholder="Chiyoda-ku, Tokyo" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">{{ t.cancel }}</button>
+      <button type="submit" class="btn btn-primary">{{ t.save }}</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

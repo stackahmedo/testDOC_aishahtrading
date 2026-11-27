@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  {% if saved %}
+  <div class="alert-banner">✓ Settings saved to SQLite and applied to live A4 document previews.</div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header" style="padding-bottom: 0;">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="openTab('tabCompany', this)">Company &amp; Bank</button>
+        <button type="button" class="tab-btn" onclick="openTab('tabNumbering', this)">Document Numbering</button>
+        <button type="button" class="tab-btn" onclick="openTab('tabTaxPdf', this)">Tax &amp; PDF</button>
+      </div>
+    </div>
+
+    <form method="post" action="/settings" class="card-body">
+      <div id="tabCompany" class="tab-pane stack" style="gap: 14px;">
+        <div class="grid grid-2">
+          <div class="field">
+            <label>Company Name</label>
+            <input name="company_name" class="input" value="{{ settings.company_name }}" required />
+          </div>
+          <div class="field">
+            <label>Representative</label>
+            <input name="representative" class="input" value="{{ settings.representative }}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Address</label>
+          <input name="address" class="input" value="{{ settings.address }}" />
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label>Phone</label>
+            <input name="phone" class="input num" value="{{ settings.phone }}" />
+          </div>
+          <div class="field">
+            <label>Fax</label>
+            <input name="fax" class="input num" value="{{ settings.fax }}" />
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div class="field">
+            <label>Email</label>
+            <input name="email" class="input" value="{{ settings.email }}" />
+          </div>
+          <div class="field">
+            <label>Website</label>
+            <input name="website" class="input" value="{{ settings.website }}" />
+          </div>
+          <div class="field">
+            <label>Invoice Reg. No. (適格請求書)</label>
+            <input name="reg_number" class="input num" value="{{ settings.reg_number }}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Bank Information</label>
+          <textarea name="bank_info" class="textarea">{{ settings.bank_info }}</textarea>
+        </div>
+      </div>
+
+      <div id="tabNumbering" class="tab-pane stack" style="gap: 14px; display: none;">
+        <div class="grid grid-2">
+          <div class="field">
+            <label>Quotation Prefix</label>
+            <input name="prefix_quotation" class="input" value="{{ settings.prefix_quotation }}" />
+          </div>
+          <div class="field">
+            <label>Invoice Prefix</label>
+            <input name="prefix_invoice" class="input" value="{{ settings.prefix_invoice }}" />
+          </div>
+          <div class="field">
+            <label>Delivery Note Prefix</label>
+            <input name="prefix_delivery" class="input" value="{{ settings.prefix_delivery }}" />
+          </div>
+          <div class="field">
+            <label>Receipt Prefix</label>
+            <input name="prefix_receipt" class="input" value="{{ settings.prefix_receipt }}" />
+          </div>
+        </div>
+      </div>
+
+      <div id="tabTaxPdf" class="tab-pane stack" style="gap: 14px; display: none;">
+        <div class="grid grid-2">
+          <div class="field">
+            <label>Default Consumption Tax Rate (%)</label>
+            <select name="default_tax_rate" class="select">
+              <option value="10" {% if settings.default_tax_rate == 10 %}selected{% endif %}>10% (Standard)</option>
+              <option value="8" {% if settings.default_tax_rate == 8 %}selected{% endif %}>8% (Reduced)</option>
+              <option value="0" {% if settings.default_tax_rate == 0 %}selected{% endif %}>0% (Tax-free)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Default Paper Size</label>
+            <select name="paper_size" class="select">
+              <option value="A4" {% if settings.paper_size == "A4" %}selected{% endif %}>A4 (210 × 297 mm)</option>
+              <option value="B5" {% if settings.paper_size == "B5" %}selected{% endif %}>B5 (182 × 257 mm)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between" style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);">
+        <span class="text-muted" style="font-size: 12px;">Stored locally in SQLite (aishah_trading.db)</span>
+        <button type="submit" class="btn btn-primary">{{ t.save }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll(".tab-pane").forEach(p => p.style.display = "none");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).style.display = "flex";
+    btn.classList.add("active");
+  }
+</script>
+{% endblock %}

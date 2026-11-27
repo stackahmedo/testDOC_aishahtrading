@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  <!-- Primary 4 KPI Cards -->
+  <div class="grid grid-4">
+    <div class="card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ t.kpi_monthly_invoice }}</span>
+        <span class="badge badge-brand">INV</span>
+      </div>
+      <div class="kpi-value num">{{ stats.monthly_invoice_total }}</div>
+      <div class="kpi-meta up">▲ +11.2% MoM</div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ t.kpi_unpaid }}</span>
+        <span class="badge badge-danger">Due</span>
+      </div>
+      <div class="kpi-value num">{{ stats.unpaid_total }}</div>
+      <div class="kpi-meta down">{{ stats.unpaid_pct }}% of documents</div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ t.kpi_docs_today }}</span>
+        <span class="badge badge-info">SQLite</span>
+      </div>
+      <div class="kpi-value num">{{ stats.total_documents }}</div>
+      <div class="kpi-meta up">{{ stats.paid_pct }}% settled / completed</div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ t.kpi_active_customers }}</span>
+        <span class="badge badge-success">Active</span>
+      </div>
+      <div class="kpi-value num">{{ stats.total_customers }}</div>
+      <div class="kpi-meta neutral">{{ stats.product_count }} {{ t.stat_products }}</div>
+    </div>
+  </div>
+
+  <!-- Secondary Compact Document Type Strip -->
+  <div class="stat-strip">
+    <div class="stat-strip-item">
+      <span class="text-muted">{{ t.stat_quotations }}</span>
+      <strong class="num" style="font-size: 16px;">{{ stats.quotation_count }}</strong>
+    </div>
+    <div class="stat-strip-item">
+      <span class="text-muted">{{ t.stat_delivery_notes }}</span>
+      <strong class="num" style="font-size: 16px;">{{ stats.delivery_count }}</strong>
+    </div>
+    <div class="stat-strip-item">
+      <span class="text-muted">{{ t.stat_receipts }}</span>
+      <strong class="num" style="font-size: 16px;">{{ stats.receipt_count }}</strong>
+    </div>
+    <div class="stat-strip-item">
+      <span class="text-muted">{{ t.stat_products }}</span>
+      <strong class="num" style="font-size: 16px;">{{ stats.product_count }}</strong>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid grid-charts">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">{{ t.chart_sales_trend }}</h2>
+          <p class="card-desc">JPY (Millions) · 6-Month Trajectory</p>
+        </div>
+        <a href="/report" class="btn btn-outline btn-sm">{{ t.nav_reports }} →</a>
+      </div>
+      <div class="card-body">
+        <svg viewBox="0 0 600 220" style="width:100%; height:220px; display:block;">
+          <defs>
+            <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <!-- Gridlines -->
+          <line x1="48" y1="20" x2="580" y2="20" stroke="var(--border)" />
+          <line x1="48" y1="62" x2="580" y2="62" stroke="var(--border)" />
+          <line x1="48" y1="104" x2="580" y2="104" stroke="var(--border)" />
+          <line x1="48" y1="146" x2="580" y2="146" stroke="var(--border)" />
+          <line x1="48" y1="188" x2="580" y2="188" stroke="var(--border-strong)" />
+          <!-- Y Labels -->
+          <text x="40" y="24" text-anchor="end" font-size="10" fill="var(--text-muted)">¥14M</text>
+          <text x="40" y="66" text-anchor="end" font-size="10" fill="var(--text-muted)">¥10.5M</text>
+          <text x="40" y="108" text-anchor="end" font-size="10" fill="var(--text-muted)">¥7M</text>
+          <text x="40" y="150" text-anchor="end" font-size="10" fill="var(--text-muted)">¥3.5M</text>
+          <text x="40" y="191" text-anchor="end" font-size="10" fill="var(--text-muted)">¥0</text>
+          <!-- Area -->
+          <polygon points="72,90 170,79 268,62 366,70 464,53 562,38 562,188 72,188" fill="url(#salesGrad)" />
+          <!-- Line -->
+          <polyline points="72,90 170,79 268,62 366,70 464,53 562,38" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          <!-- Points -->
+          <g fill="var(--brand)" stroke="var(--surface)" stroke-width="2">
+            <circle cx="72" cy="90" r="4.5"><title>Jun: ¥8.2M</title></circle>
+            <circle cx="170" cy="79" r="4.5"><title>Jul: ¥9.1M</title></circle>
+            <circle cx="268" cy="62" r="4.5"><title>Aug: ¥10.5M</title></circle>
+            <circle cx="366" cy="70" r="4.5"><title>Sep: ¥9.8M</title></circle>
+            <circle cx="464" cy="53" r="4.5"><title>Oct: ¥11.2M</title></circle>
+            <circle cx="562" cy="38" r="5"><title>Nov: ¥12.45M</title></circle>
+          </g>
+          <!-- X Labels -->
+          <text x="72" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Jun</text>
+          <text x="170" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Jul</text>
+          <text x="268" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Aug</text>
+          <text x="366" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Sep</text>
+          <text x="464" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Oct</text>
+          <text x="562" y="208" text-anchor="middle" font-size="11" fill="var(--text-muted)">Nov</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">{{ t.chart_payment_status }}</h2>
+          <p class="card-desc">Live SQLite distribution</p>
+        </div>
+      </div>
+      <div class="card-body stack" style="gap: 16px;">
+        <div>
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="badge badge-success">Paid / Completed</span>
+            <strong class="num">{{ stats.paid_pct }}%</strong>
+          </div>
+          <div class="hbar-track"><div class="hbar-fill" style="width: {{ stats.paid_pct }}%; background: var(--success);"></div></div>
+        </div>
+        <div>
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="badge badge-danger">Unpaid</span>
+            <strong class="num">{{ stats.unpaid_pct }}%</strong>
+          </div>
+          <div class="hbar-track"><div class="hbar-fill" style="width: {{ stats.unpaid_pct }}%; background: var(--danger);"></div></div>
+        </div>
+        <div>
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="badge badge-warning">Pending</span>
+            <strong class="num">{{ stats.pending_pct }}%</strong>
+          </div>
+          <div class="hbar-track"><div class="hbar-fill" style="width: {{ stats.pending_pct }}%; background: var(--warning);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Documents -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">{{ t.recent_documents }}</h2>
+      <a href="/document-history" class="btn btn-outline btn-sm">{{ t.view_all }} →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t.doc_number }}</th>
+            <th>{{ t.doc_type }}</th>
+            <th>{{ t.company }}</th>
+            <th>{{ t.date }}</th>
+            <th class="text-right">{{ t.amount }}</th>
+            <th>{{ t.status }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in recent_docs %}
+          <tr>
+            <td class="num" style="font-weight: 600;">{{ doc.doc_number }}</td>
+            <td><span class="badge {{ doc.type_badge_class() }}">{{ doc.type_label(is_ja) }}</span></td>
+            <td>
+              <div style="font-weight: 600;">{{ doc.company_name }}</div>
+              <div class="text-muted" style="font-size: 12px;">{{ doc.subject }}</div>
+            </td>
+            <td class="num text-muted">{{ doc.issue_date }}</td>
+            <td class="text-right num" style="font-weight: 700;">{{ doc.total_formatted() }}</td>
+            <td><span class="badge {{ doc.status_badge_class() }}">{{ doc.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

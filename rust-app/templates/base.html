@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="{{ t.lang_code }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} — {{ t.app_name }}</title>
+  <link rel="stylesheet" href="/static/app.css" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem("aishah-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="mobileBackdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <aside id="appSidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">AT</div>
+        <div>
+          <div class="brand-title">{{ t.app_name }}</div>
+          <div class="brand-sub">{{ t.app_subtitle }}</div>
+        </div>
+      </div>
+
+      <div class="sidebar-cta">
+        <a href="/document-creation" class="btn btn-primary btn-full">{{ t.new_document }}</a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">{{ t.grp_overview }}</div>
+        <a href="/dashboard" class="nav-link {% if active_nav == "dashboard" %}active{% endif %}">
+          <span class="nav-icon">◫</span> {{ t.nav_dashboard }}
+        </a>
+        <a href="/report" class="nav-link {% if active_nav == "report" %}active{% endif %}">
+          <span class="nav-icon">◔</span> {{ t.nav_reports }}
+        </a>
+
+        <div class="nav-group-label">{{ t.grp_documents }}</div>
+        <a href="/document-creation" class="nav-link {% if active_nav == "document-creation" %}active{% endif %}">
+          <span class="nav-icon">✎</span> {{ t.nav_create }}
+        </a>
+        <a href="/document-history" class="nav-link {% if active_nav == "document-history" %}active{% endif %}">
+          <span class="nav-icon">☰</span> {{ t.nav_history }}
+        </a>
+
+        <div class="nav-group-label">{{ t.grp_master }}</div>
+        <a href="/customer-management" class="nav-link {% if active_nav == "customer-management" %}active{% endif %}">
+          <span class="nav-icon">◎</span> {{ t.nav_customers }}
+        </a>
+        <a href="/product-management" class="nav-link {% if active_nav == "product-management" %}active{% endif %}">
+          <span class="nav-icon">⬡</span> {{ t.nav_products }}
+        </a>
+
+        <div class="nav-group-label">{{ t.grp_operations }}</div>
+        <a href="/import" class="nav-link {% if active_nav == "import" %}active{% endif %}">
+          <span class="nav-icon">↑</span> {{ t.nav_import }}
+        </a>
+        <a href="/export" class="nav-link {% if active_nav == "export" %}active{% endif %}">
+          <span class="nav-icon">↓</span> {{ t.nav_export }}
+        </a>
+        <a href="/user-management" class="nav-link {% if active_nav == "user-management" %}active{% endif %}">
+          <span class="nav-icon">◉</span> {{ t.nav_users }}
+        </a>
+        <a href="/settings" class="nav-link {% if active_nav == "settings" %}active{% endif %}">
+          <span class="nav-icon">⚙</span> {{ t.nav_settings }}
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar">AD</div>
+          <div>
+            <div class="user-name">Admin User</div>
+            <div class="user-role">Rust · SQLite</div>
+          </div>
+        </div>
+        <a href="/login" class="btn btn-ghost btn-sm" title="{{ t.nav_logout }}">↪</a>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-ghost btn-sm mobile-menu-btn" onclick="toggleSidebar(true)">☰</button>
+          <h1 class="page-heading">{{ page_title }}</h1>
+        </div>
+
+        <div class="topbar-right">
+          <span class="date-pill num">{{ today }}</span>
+
+          <div class="lang-switch" aria-label="Language">
+            <a href="/lang/en?next={{ current_path }}" class="lang-btn {% if t.lang_code == "en" %}active{% endif %}">EN</a>
+            <a href="/lang/ja?next={{ current_path }}" class="lang-btn {% if t.lang_code == "ja" %}active{% endif %}">日本語</a>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">◐</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav">
+    <a href="/dashboard" class="mobile-bottom-link {% if active_nav == "dashboard" %}active{% endif %}">
+      <span>◫</span><span>{{ t.nav_dashboard }}</span>
+    </a>
+    <a href="/document-creation" class="mobile-bottom-link {% if active_nav == "document-creation" %}active{% endif %}">
+      <span>✎</span><span>{{ t.nav_create }}</span>
+    </a>
+    <a href="/document-history" class="mobile-bottom-link {% if active_nav == "document-history" %}active{% endif %}">
+      <span>☰</span><span>{{ t.nav_history }}</span>
+    </a>
+    <a href="/customer-management" class="mobile-bottom-link {% if active_nav == "customer-management" %}active{% endif %}">
+      <span>◎</span><span>{{ t.nav_customers }}</span>
+    </a>
+    <a href="/settings" class="mobile-bottom-link {% if active_nav == "settings" %}active{% endif %}">
+      <span>⚙</span><span>{{ t.nav_settings }}</span>
+    </a>
+  </nav>
+
+  <script>
+    function toggleSidebar(open) {
+      document.getElementById("appSidebar").classList.toggle("open", open);
+      document.getElementById("mobileBackdrop").classList.toggle("open", open);
+    }
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      if (next === "dark") root.setAttribute("data-theme", "dark");
+      else root.removeAttribute("data-theme");
+      localStorage.setItem("aishah-theme", next);
+    }
+  </script>
+</body>
+</html>

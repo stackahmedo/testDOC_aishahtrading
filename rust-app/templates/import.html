@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  {% if imported %}
+  <div class="alert-banner">✓ Import recorded in SQLite history.</div>
+  {% endif %}
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Batch Import (CSV / Excel)</h2>
+          <p class="card-desc">Log a batch import for products, customers, or documents</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/import" class="stack" style="gap: 14px;">
+          <div class="field">
+            <label>Import Type</label>
+            <select name="import_type" class="select">
+              <option value="Excel Import">Excel Import (.xlsx)</option>
+              <option value="CSV Upload">CSV Upload (.csv)</option>
+              <option value="Manual Document">Manual Paper Document</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>File Name / Reference *</label>
+            <input name="file_name" class="input" required placeholder="products_november.xlsx" />
+          </div>
+          <div class="field">
+            <label>Record Count</label>
+            <input name="record_count" type="number" class="input num" value="25" min="1" />
+          </div>
+          <button type="submit" class="btn btn-primary">↑ Record Import</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Template Downloads</h2>
+          <p class="card-desc">UTF-8 BOM CSV templates compatible with Japanese Excel</p>
+        </div>
+      </div>
+      <div class="card-body stack" style="gap: 10px;">
+        <a href="/export/download/products" class="btn btn-outline btn-full">↓ Products CSV Template</a>
+        <a href="/export/download/customers" class="btn btn-outline btn-full">↓ Customers CSV Template</a>
+        <a href="/export/download/documents" class="btn btn-outline btn-full">↓ Documents CSV Template</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Import History ({{ imports.len() }})</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Type</th>
+            <th>File</th>
+            <th class="text-right">Records</th>
+            <th>{{ t.status }}</th>
+            <th>User</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for imp in imports %}
+          <tr>
+            <td class="num text-muted">{{ imp.imported_at }}</td>
+            <td><span class="badge badge-brand">{{ imp.import_type }}</span></td>
+            <td style="font-weight: 600;">{{ imp.file_name }}</td>
+            <td class="text-right num">{{ imp.record_count }}</td>
+            <td><span class="badge badge-success">{{ imp.status }}</span></td>
+            <td class="text-muted">{{ imp.user_name }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

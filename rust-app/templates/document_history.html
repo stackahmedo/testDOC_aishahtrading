@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  <!-- Compact Inline Filter Bar -->
+  <div class="card">
+    <div class="card-body">
+      <form method="get" action="/document-history" class="row">
+        <input name="q" value="{{ q }}" class="input" style="flex: 1; min-width: 200px;" placeholder="{{ t.search_placeholder }} ({{ t.doc_number }}, {{ t.company }})" />
+        <select name="doc_type" class="select" style="width: 170px;">
+          <option value="all" {% if doc_type == "all" %}selected{% endif %}>{{ t.all_types }}</option>
+          <option value="quotation" {% if doc_type == "quotation" %}selected{% endif %}>{{ t.doc_quotation }}</option>
+          <option value="invoice" {% if doc_type == "invoice" %}selected{% endif %}>{{ t.doc_invoice }}</option>
+          <option value="delivery" {% if doc_type == "delivery" %}selected{% endif %}>{{ t.doc_delivery }}</option>
+          <option value="receipt" {% if doc_type == "receipt" %}selected{% endif %}>{{ t.doc_receipt }}</option>
+          <option value="fax" {% if doc_type == "fax" %}selected{% endif %}>{{ t.doc_fax }}</option>
+        </select>
+        <select name="status" class="select" style="width: 155px;">
+          <option value="all" {% if status == "all" %}selected{% endif %}>{{ t.all_statuses }}</option>
+          <option value="Paid" {% if status == "Paid" %}selected{% endif %}>Paid</option>
+          <option value="Unpaid" {% if status == "Unpaid" %}selected{% endif %}>Unpaid</option>
+          <option value="Pending" {% if status == "Pending" %}selected{% endif %}>Pending</option>
+          <option value="Approved" {% if status == "Approved" %}selected{% endif %}>Approved</option>
+          <option value="Completed" {% if status == "Completed" %}selected{% endif %}>Completed</option>
+        </select>
+        <button type="submit" class="btn btn-primary">{{ t.search }}</button>
+        <a href="/document-history" class="btn btn-outline">{{ t.reset }}</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Documents Table -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">{{ t.nav_history }} ({{ docs.len() }})</h2>
+      <div class="row">
+        <a href="/export/download/documents" class="btn btn-outline btn-sm">↓ {{ t.export_csv }}</a>
+        <a href="/document-creation" class="btn btn-primary btn-sm">{{ t.new_document }}</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ t.date }}</th>
+            <th>{{ t.doc_type }}</th>
+            <th>{{ t.doc_number }}</th>
+            <th>{{ t.company }}</th>
+            <th class="text-right">{{ t.amount }}</th>
+            <th>{{ t.status }}</th>
+            <th>{{ t.created_by }}</th>
+            <th class="text-right">{{ t.actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in docs %}
+          <tr>
+            <td class="num text-muted">{{ doc.issue_date }}</td>
+            <td><span class="badge {{ doc.type_badge_class() }}">{{ doc.type_label(is_ja) }}</span></td>
+            <td class="num" style="font-weight: 600;">{{ doc.doc_number }}</td>
+            <td>
+              <div style="font-weight: 600;">{{ doc.company_name }}</div>
+              <div class="text-muted" style="font-size: 12px;">{{ doc.contact_name }}</div>
+            </td>
+            <td class="text-right num" style="font-weight: 700;">{{ doc.total_formatted() }}</td>
+            <td><span class="badge {{ doc.status_badge_class() }}">{{ doc.status }}</span></td>
+            <td class="text-muted">{{ doc.creator }}</td>
+            <td class="text-right">
+              <div class="row" style="justify-content: flex-end; gap: 6px;">
+                {% if doc.status == "Unpaid" %}
+                <form method="post" action="/documents/{{ doc.id }}/status" style="margin:0;">
+                  <input type="hidden" name="status" value="Paid" />
+                  <button type="submit" class="btn btn-outline btn-sm">✓ Paid</button>
+                </form>
+                {% endif %}
+                <form method="post" action="/documents/{{ doc.id }}/delete" style="margin:0;">
+                  <button type="submit" class="btn btn-danger btn-sm">{{ t.delete }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

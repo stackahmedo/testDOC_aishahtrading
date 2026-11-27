@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack">
+  <p class="text-muted" style="margin: 0;">All exports are generated directly by Rust from SQLite with UTF-8 BOM encoding for seamless Japanese Excel import.</p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">All Documents Export</h2>
+          <p class="card-desc">Quotations, invoices, delivery notes, receipts &amp; fax sheets</p>
+        </div>
+        <span class="badge badge-brand">CSV</span>
+      </div>
+      <div class="card-body">
+        <a href="/export/download/documents" class="btn btn-primary btn-full">↓ Download documents.csv</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Unpaid Invoices Report</h2>
+          <p class="card-desc">Filtered list of all currently unpaid receivables</p>
+        </div>
+        <span class="badge badge-danger">Due</span>
+      </div>
+      <div class="card-body">
+        <a href="/export/download/unpaid" class="btn btn-outline btn-full">↓ Download unpaid_invoices.csv</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Customer Master Data</h2>
+          <p class="card-desc">Company names, contacts, payment terms &amp; addresses</p>
+        </div>
+        <span class="badge badge-info">Master</span>
+      </div>
+      <div class="card-body">
+        <a href="/export/download/customers" class="btn btn-outline btn-full">↓ Download customers.csv</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Product &amp; Inventory Master</h2>
+          <p class="card-desc">SKUs, barcodes, cost/selling prices, tax rates &amp; stock</p>
+        </div>
+        <span class="badge badge-success">Master</span>
+      </div>
+      <div class="card-body">
+        <a href="/export/download/products" class="btn btn-outline btn-full">↓ Download products.csv</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
